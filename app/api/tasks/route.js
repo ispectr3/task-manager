@@ -39,13 +39,23 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  let body
   try {
-    const body = await request.json()
-    const { title, description, status, priority } = body
+    body = await request.json()
+  } catch {
+    return Response.json({ error: 'Invalid JSON body' }, { status: 400 })
+  }
 
-    if (!title) {
-      return Response.json({ error: 'Title is required' }, { status: 400 })
-    }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return Response.json({ error: 'Request body must be a JSON object' }, { status: 400 })
+  }
+
+  const { title, description, status, priority } = body
+  if (typeof title !== 'string' || !title.trim()) {
+    return Response.json({ error: 'Title is required' }, { status: 400 })
+  }
+
+  try {
 
     if (status && !VALID_STATUSES.includes(status)) {
       return Response.json({ error: `Invalid status. Must be one of: ${VALID_STATUSES.join(', ')}` }, { status: 400 })
